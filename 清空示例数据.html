@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>清空示例数据</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 40px;
+            background: #0a0e27;
+            color: white;
+            text-align: center;
+        }
+        .btn {
+            padding: 15px 30px;
+            background: #4fc3f7;
+            border: none;
+            border-radius: 10px;
+            color: #0a0e27;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background: #f44336; color: white; }
+        #result { margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🧹 清空示例玩家数据</h1>
+    <p>点击按钮清除所有 spacegame_ 开头的 localStorage 数据</p>
+    <button class="btn btn-danger" onclick="clearSampleData()">清空示例数据</button>
+    <button class="btn" onclick="clearAllData()">清空所有游戏数据</button>
+    <div id="result"></div>
+
+<script>
+function clearSampleData() {
+    const keysToRemove = [];
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('spacegame_')) {
+            keysToRemove.push(key);
+            localStorage.removeItem(key);
+        }
+    }
+    
+    const result = document.getElementById('result');
+    if (keysToRemove.length > 0) {
+        result.innerHTML = '<h3>✅ 已清除 ' + keysToRemove.length + ' 条数据：</h3><ul>' + 
+            keysToRemove.map(k => '<li>' + k + '</li>').join('') + '</ul>';
+    } else {
+        result.innerHTML = '<h3>ℹ️ 没有找到 spacegame_ 数据</h3>';
+    }
+}
+
+function clearAllData() {
+    if (confirm('确定要清空所有游戏数据吗？这将删除所有玩家存档！')) {
+        const count = localStorage.length;
+        localStorage.clear();
+        document.getElementById('result').innerHTML = '<h3>✅ 已清空全部 ' + count + ' 条 localStorage 数据</h3>';
+    }
+}
+
+// 自动显示当前数据
+let count = 0;
+const keys = [];
+for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('spacegame_')) {
+        count++;
+        keys.push(key);
+    }
+}
+if (count > 0) {
+    document.getElementById('result').innerHTML = '<p>当前有 <strong>' + count + '</strong> 条游戏数据</p><ul>' + 
+        keys.slice(0, 10).map(k => '<li>' + k + '</li>').join('') + 
+        (keys.length > 10 ? '<li>...还有 ' + (keys.length - 10) + ' 条</li>' : '') + '</ul>';
+} else {
+    document.getElementById('result').innerHTML = '<p>当前没有游戏数据</p>';
+}
+</script>
+</body>
+</html>

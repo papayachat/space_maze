@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太空迷城：起源 - 管理员控制台</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --secondary: #ff00ff;
+            --accent: #00ff88;
+            --danger: #ff3366;
+            --warning: #ffaa00;
+            --bg-dark: #0a0a1a;
+            --bg-panel: rgba(15, 15, 35, 0.95);
+            --bg-card: rgba(20, 20, 45, 0.9);
+            --border-glow: rgba(0, 212, 255, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0c0;
+        }
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        /* 网格背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* 渐变背景 */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at top, #1a1a3a 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom, #2a0a3a 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* ===== 登录页面 ===== */
+        #login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .login-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 50px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 
+                0 0 40px rgba(0, 212, 255, 0.2),
+                inset 0 0 20px rgba(0, 212, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                rgba(0, 212, 255, 0.1) 60deg,
+                transparent 120deg
+            );
+            animation: rotate 10s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #cc0044 100%);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #cc8800 100%);
+            color: #000;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .error-msg {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        .error-msg.show {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .lock-info {
+            text-align: center;
+            color: var(--warning);
+            font-size: 14px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .lock-info.show {
+            display: block;
+        }
+        
+        /* 第二层验证 */
+        .verification-code {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .verification-code .code {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+        
+        .verification-code .hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+        
+        /* ===== 主控制台 ===== */
+        #admin-console {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-glow);
+            padding: 30px 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .sidebar-header .version {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+        
+        .nav-item {
+            margin-bottom: 5px;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--primary);
+            box-shadow: inset 0 0 10px rgba(0, 212, 255, 0.1);
+        }
+        
+        .nav-link .icon {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .nav-link .label {
+            font-size: 14px;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+        
+        .page-header {
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+        
+        .stat-card .label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-card .change {
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .stat-card .change.positive {
+            color: var(--accent);
+        }
+        
+        .stat-card .change.negative {
+            color: var(--danger);
+        }
+        
+        /* 内容面板 */
+        .content-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+        }
+        
+        /* 搜索和筛选 */
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding: 10px 15px 10px 40px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            width: 250px;
+        }
+        
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+        }
+        
+        select {
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+        }
+        
+        /* 表格 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+        
+        .data-table th {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .data-table th:hover {
+            color: var(--secondary);
+        }
+        
+        .data-table tbody tr {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .data-table tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+        
+        .data-table td {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .data-table td.username {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .data-table .level-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #000;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .data-table .power-value {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination .page-info {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: var(--danger);
+        }
+        
+        /* 表单 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .form-actions .btn {
+            flex: 1;
+        }
+        
+        /* 确认框 */
+        .confirm-box {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .confirm-box .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .confirm-box .warning {
+            color: var(--danger);
+        }
+        
+        .confirm-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .confirm-box p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        
+        .confirm-input {
+            margin: 20px 0;
+        }
+        
+        .confirm-input input {
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 5px;
+        }
+        
+        /* 公告样式 */
+        .announcement-item {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .announcement-item .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .announcement-item .type {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .announcement-item .type.normal {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--primary);
+        }
+        
+        .announcement-item .type.important {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--warning);
+        }
+        
+        .announcement-item .type.urgent {
+            background: rgba(255, 51, 102, 0.2);
+            color: var(--danger);
+        }
+        
+        .announcement-item .time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .announcement-item .content {
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        /* 日志 */
+        .log-entry {
+            padding: 12px 15px;
+            border-left: 3px solid var(--primary);
+            background: rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+        }
+        
+        .log-entry .time {
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+        
+        .log-entry .action {
+            color: var(--primary);
+            margin-top: 5px;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-glow);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+        }
+        
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* 页面切换 */
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        /* 进度条 */
+        .progress-bar {
+            height: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        /* 资源显示 */
+        .resource-display {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .resource-item {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .resource-item .name {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .resource-item .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            color: var(--primary);
+        }
+        
+        .resource-item.metal .value { color: #c0c0c0; }
+        .resource-item.helium .value { color: var(--accent); }
+        .resource-item.crystal .value { color: var(--secondary); }
+        
+        /* 在线统计图表模拟 */
+        .chart-container {
+            height: 200px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            gap: 10px;
+        }
+        
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--primary), transparent);
+            border-radius: 5px 5px 0 0;
+            min-height: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .chart-bar:hover {
+            background: linear-gradient(to top, var(--secondary), transparent);
+        }
+        
+        .chart-bar .label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        
+        .chart-bar .value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="login-page">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>⚡ 管理员控制台</h1>
+                <p>太空迷城：起源</p>
+            </div>
+            
+            <!-- 第一层验证 -->
+            <div id="password-step">
+                <div class="input-group">
+                    <label>管理员密码</label>
+                    <input type="password" id="admin-password" placeholder="请输入密码...">
+                </div>
+                <button class="btn" id="verify-password-btn" onclick="verifyPassword()">验证密码</button>
+                <div class="error-msg" id="password-error">密码错误</div>
+                <div class="lock-info" id="lock-info">
+                    账户已锁定，请 <span id="lock-timer">5:00</span> 后再试
+                </div>
+            </div>
+            
+            <!-- 第二层验证 -->
+            <div id="verification-step" class="hidden">
+                <div class="verification-code">
+                    <div class="code" id="verification-code">000000</div>
+                    <div class="hint">请联系 OpenClaw 获取验证码</div>
+                </div>
+                <div class="input-group">
+                    <label>确认码</label>
+                    <input type="text" id="verify-code-input" placeholder="请输入6位确认码..." maxlength="6">
+                </div>
+                <button class="btn" onclick="verifyCode()">确认登录</button>
+                <div class="error-msg" id="code-error">确认码错误</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主控制台 -->
+    <div id="admin-console">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>⚡ 管理控制台</h2>
+                <div class="version">v2.0.4</div>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a class="nav-link active" onclick="showPage('dashboard')">
+                            <span class="icon">📊</span>
+                            <span class="label">总览面板</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('players')">
+                            <span class="icon">👥</span>
+                            <span class="label">玩家管理</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('announcements')">
+                            <span class="icon">📢</span>
+                            <span class="label">全服公告</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('maintenance')">
+                            <span class="icon">🔧</span>
+                            <span class="label">系统维护</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('logs')">
+                            <span class="icon">📋</span>
+                            <span class="label">操作日志</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="logout()">
+                            <span class="icon">🚪</span>
+                            <span class="label">退出登录</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 总览面板 -->
+            <div id="dashboard-page" class="page-section active">
+                <div class="page-header">
+                    <h1>📊 数据总览</h1>
+                    <p>实时监控游戏服务器状态</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="label">当前在线</div>
+                        <div class="value" id="online-count">0</div>
+                        <div class="change positive">+12% 较上小时</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">今日活跃</div>
+                        <div class="value" id="daily-active">0</div>
+                        <div class="change positive">+5.3% 较昨日</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">注册玩家</div>
+                        <div class="value" id="total-players">0</div>
+                        <div class="change positive">+8 新注册</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">服务器负载</div>
+                        <div class="value" id="server-load">0%</div>
+                        <div class="progress-bar">
+                            <div class="fill" id="load-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">🌐 在线分布</h3>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-bars" id="online-chart">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">📈 今日趋势</h3>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-bars" id="trend-chart">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 玩家管理 -->
+            <div id="players-page" class="page-section">
+                <div class="page-header">
+                    <h1>👥 玩家管理</h1>
+                    <p>管理所有注册玩家数据</p>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">玩家列表</h3>
+                        <div class="filter-bar">
+                            <div class="search-box">
+                                <input type="text" id="player-search" placeholder="搜索玩家名..." oninput="searchPlayers()">
+                            </div>
+                            <select id="sort-by" onchange="sortPlayers()">
+                                <option value="default">默认排序</option>
+                                <option value="level-desc">等级 ↓</option>
+                                <option value="level-asc">等级 ↑</option>
+                                <option value="power-desc">战力 ↓</option>
+                                <option value="power-asc">战力 ↑</option>
+                            </select>
+                            <button class="btn btn-secondary" style="width: auto; padding: 10px 20px;" onclick="refreshPlayers()">
+                                🔄 刷新
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th onclick="sortTable('username')">玩家名 ↕</th>
+                                <th onclick="sortTable('level')">等级 ↕</th>
+                                <th onclick="sortTable('power')">战力 ↕</th>
+                                <th onclick="sortTable('resources')">资源总量 ↕</th>
+                                <th onclick="sortTable('lastLogin')">最后登录 ↕</th>
+                            </tr>
+                        </thead>
+                        <tbody id="players-table-body">
+                            <!-- 动态生成 -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="pagination" id="pagination">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 全服公告 -->
+            <div id="announcements-page" class="page-section">
+                <div class="page-header">
+                    <h1>📢 全服公告</h1>
+                    <p>发布和管理游戏公告</p>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">发布新公告</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>公告内容</label>
+                        <textarea id="announcement-content" placeholder="输入公告内容..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>公告类型</label>
+                            <select id="announcement-type">
+                                <option value="normal">普通</option>
+                                <option value="important">重要</option>
+                                <option value="urgent">紧急</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>显示时长</label>
+                            <select id="announcement-duration">
+                                <option value="1">1小时</option>
+                                <option value="24">24小时</option>
+                                <option value="0">永久</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="publishAnnouncement()">发布公告</button>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">当前公告</h3>
+                    </div>
+                    <div id="announcements-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统维护 -->
+            <div id="maintenance-page" class="page-section">
+                <div class="page-header">
+                    <h1>🔧 系统维护</h1>
+                    <p>执行系统维护操作</p>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">数据清理</h3>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        清理7天未登录的玩家数据。此操作不会删除账号，仅清理过期缓存。
+                    </p>
+                    <button class="btn btn-warning" onclick="showCleanupConfirm()">一键清理过期数据</button>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">数据导出</h3>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        导出所有玩家数据为JSON格式，用于备份或分析。
+                    </p>
+                    <button class="btn" onclick="exportData()">导出玩家数据</button>
+                </div>
+                
+                <div class="content-panel" style="border-color: var(--danger);">
+                    <div class="panel-header">
+                        <h3 class="panel-title" style="color: var(--danger);">⚠️ 危险操作</h3>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        重置全服数据将清空所有玩家数据，此操作不可逆！
+                    </p>
+                    <button class="btn btn-danger" onclick="showResetConfirm()">重置全服数据</button>
+                </div>
+            </div>
+
+            <!-- 操作日志 -->
+            <div id="logs-page" class="page-section">
+                <div class="page-header">
+                    <h1>📋 操作日志</h1>
+                    <p>查看管理员操作记录</p>
+                </div>
+                
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">最近操作</h3>
+                        <button class="btn btn-secondary" style="width: auto; padding: 10px 20px;" onclick="clearLogs()">
+                            🗑️ 清空日志
+                        </button>
+                    </div>
+                    <div id="logs-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 玩家详情模态框 -->
+    <div class="modal" id="player-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">👤 玩家详情</h3>
+                <button class="modal-close" onclick="closeModal('player-modal')">&times;</button>
+            </div>
+            <div id="player-details">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认模态框 -->
+    <div class="modal" id="confirm-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="confirm-box">
+                <div class="icon" id="confirm-icon">⚠️</div>
+                <h3 id="confirm-title">确认操作</h3>
+                <p id="confirm-message">确定要执行此操作吗？</p>
+                <div class="confirm-input hidden" id="confirm-input-section">
+                    <label style="color: var(--danger); font-size: 12px;">请输入 CONFIRM 确认</label>
+                    <input type="text" id="confirm-input" placeholder="CONFIRM">
+                </div>
+                <div class="form-actions" style="margin-top: 25px;">
+                    <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">取消</button>
+                    <button class="btn btn-danger" id="confirm-btn" onclick="executeConfirm()">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 全局配置 ====================
+        const CONFIG = {
+            ADMIN_PASSWORD: 'OpenClaw2024!',
+            MAX_PASSWORD_ATTEMPTS: 3,
+            LOCKOUT_DURATION: 5 * 60 * 1000, // 5分钟
+            ITEMS_PER_PAGE: 10
+        };
+
+        // ==================== 状态管理 ====================
+        let state = {
+            passwordAttempts: 0,
+            lockoutEndTime: null,
+            currentVerificationCode: null,
+            isLoggedIn: false,
+            currentPage: 1,
+            players: [],
+            filteredPlayers: [],
+            sortField: null,
+            sortDirection: 'asc',
+            currentPlayer: null,
+            confirmCallback: null
+        };
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initLogin();
+            generateCharts();
+            updateStats();
+        });
+
+        // ==================== 登录系统 ====================
+        function initLogin() {
+            // 检查是否处于锁定状态
+            const lockoutEnd = localStorage.getItem('admin_lockout_end');
+            if (lockoutEnd && Date.now() < parseInt(lockoutEnd)) {
+                state.lockoutEndTime = parseInt(lockoutEnd);
+                startLockoutTimer();
+            }
+            
+            // 回车键提交
+            document.getElementById('admin-password').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') verifyPassword();
+            });
+            
+            document.getElementById('verify-code-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') verifyCode();
+            });
+        }
+
+        function verifyPassword() {
+            if (state.lockoutEndTime && Date.now() < state.lockoutEndTime) {
+                return;
+            }
+            
+            const password = document.getElementById('admin-password').value;
+            const errorMsg = document.getElementById('password-error');
+            
+            if (password === CONFIG.ADMIN_PASSWORD) {
+                // 密码正确，进入第二层验证
+                state.passwordAttempts = 0;
+                errorMsg.classList.remove('show');
+                
+                // 生成确认码
+                state.currentVerificationCode = generateVerificationCode();
+                document.getElementById('verification-code').textContent = state.currentVerificationCode;
+                
+                // 切换界面
+                document.getElementById('password-step').classList.add('hidden');
+                document.getElementById('verification-step').classList.remove('hidden');
+                
+                logAction('管理员密码验证通过，等待确认码');
+            } else {
+                // 密码错误
+                state.passwordAttempts++;
+                errorMsg.textContent = `密码错误 (${state.passwordAttempts}/${CONFIG.MAX_PASSWORD_ATTEMPTS})`;
+                errorMsg.classList.add('show');
+                
+                if (state.passwordAttempts >= CONFIG.MAX_PASSWORD_ATTEMPTS) {
+                    // 锁定账户
+                    state.lockoutEndTime = Date.now() + CONFIG.LOCKOUT_DURATION;
+                    localStorage.setItem('admin_lockout_end', state.lockoutEndTime);
+                    startLockoutTimer();
+                    logAction('密码错误次数过多，账户已锁定5分钟');
+                }
+            }
+        }
+
+        function generateVerificationCode() {
+            // 基于时间戳生成每小时变化的6位码
+            const now = new Date();
+            const hourTimestamp = Math.floor(now.getTime() / (60 * 60 * 1000));
+            const seed = hourTimestamp * 1103515245 + 12345;
+            const code = Math.floor((seed / 65536) % 1000000);
+            return code.toString().padStart(6, '0');
+        }
+
+        function verifyCode() {
+            const inputCode = document.getElementById('verify-code-input').value;
+            const expectedCode = generateVerificationCode(); // 重新计算以确保准确性
+            const errorMsg = document.getElementById('code-error');
+            
+            if (inputCode === expectedCode) {
+                // 验证成功
+                state.isLoggedIn = true;
+                errorMsg.classList.remove('show');
+                
+                // 清除锁定
+                localStorage.removeItem('admin_lockout_end');
+                
+                // 进入控制台
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('admin-console').style.display = 'block';
+                
+                // 初始化数据
+                loadPlayers();
+                loadAnnouncements();
+                loadLogs();
+                
+                logAction('管理员登录成功');
+            } else {
+                errorMsg.textContent = '确认码错误，请检查当前时间或联系OpenClaw';
+                errorMsg.classList.add('show');
+            }
+        }
+
+        function startLockoutTimer() {
+            const lockInfo = document.getElementById('lock-info');
+            const timerSpan = document.getElementById('lock-timer');
+            const btn = document.getElementById('verify-password-btn');
+            const passwordInput = document.getElementById('admin-password');
+            
+            lockInfo.classList.add('show');
+            btn.disabled = true;
+            passwordInput.disabled = true;
+            
+            const timer = setInterval(() => {
+                const remaining = Math.ceil((state.lockoutEndTime - Date.now()) / 1000);
+                
+                if (remaining <= 0) {
+                    clearInterval(timer);
+                    lockInfo.classList.remove('show');
+                    btn.disabled = false;
+                    passwordInput.disabled = false;
+                    state.lockoutEndTime = null;
+                    state.passwordAttempts = 0;
+                    localStorage.removeItem('admin_lockout_end');
+                } else {
+                    const minutes = Math.floor(remaining / 60);
+                    const seconds = remaining % 60;
+                    timerSpan.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function logout() {
+            state.isLoggedIn = false;
+            state.currentVerificationCode = null;
+            
+            // 重置登录界面
+            document.getElementById('admin-password').value = '';
+            document.getElementById('verify-code-input').value = '';
+            document.getElementById('password-step').classList.remove('hidden');
+            document.getElementById('verification-step').classList.add('hidden');
+            
+            document.getElementById('admin-console').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+            
+            logAction('管理员退出登录');
+        }
+
+        // ==================== 页面导航 ====================
+        function showPage(pageId) {
+            // 更新导航状态
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('.nav-link').classList.add('active');
+            
+            // 切换页面
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId + '-page').classList.add('active');
+            
+            // 更新数据
+            if (pageId === 'dashboard') {
+                updateStats();
+            } else if (pageId === 'players') {
+                loadPlayers();
+            } else if (pageId === 'announcements') {
+                loadAnnouncements();
+            } else if (pageId === 'logs') {
+                loadLogs();
+            }
+        }
+
+        // ==================== 玩家管理 ====================
+        function loadPlayers() {
+            state.players = [];
+            
+            // 从 localStorage 读取玩家数据（只读取真实玩家）
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('spacegame_player_')) {
+                    try {
+                        const player = JSON.parse(localStorage.getItem(key));
+                        player.username = key.replace('spacegame_player_', '');
+                        state.players.push(player);
+                    } catch (e) {
+                        console.error('解析玩家数据失败:', key);
+                    }
+                }
+            }
+            
+            // 不再生成示例数据，只显示真实玩家
+            // 如果没有真实玩家，显示空列表
+            
+            state.filteredPlayers = [...state.players];
+            state.currentPage = 1;
+            renderPlayers();
+        }
+
+        function generateSampleData() {
+            const sampleNames = ['星尘漫步者', '银河守护者', '虚空猎手', '星际指挥官', '黑洞行者', 
+                               '星云探索者', '陨石猎人', '宇宙漫游者', '量子领航员', '超光速 pilot'];
+            
+            sampleNames.forEach((name, index) => {
+                const player = {
+                    username: name,
+                    level: Math.floor(Math.random() * 50) + 1,
+                    exp: Math.floor(Math.random() * 10000),
+                    power: Math.floor(Math.random() * 50000) + 1000,
+                    resources: {
+                        metal: Math.floor(Math.random() * 100000),
+                        helium: Math.floor(Math.random() * 50000),
+                        crystal: Math.floor(Math.random() * 25000)
+                    },
+                    pvpScore: Math.floor(Math.random() * 2000),
+                    deterrence: Math.floor(Math.random() * 100),
+                    guildId: Math.random() > 0.5 ? `GUILD_${Math.floor(Math.random() * 100)}` : null,
+                    lastLogin: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString()
+                };
+                
+                localStorage.setItem(`spacegame_player_${name}`, JSON.stringify(player));
+                state.players.push(player);
+            });
+        }
+
+        function renderPlayers() {
+            const tbody = document.getElementById('players-table-body');
+            const start = (state.currentPage - 1) * CONFIG.ITEMS_PER_PAGE;
+            const end = start + CONFIG.ITEMS_PER_PAGE;
+            const pagePlayers = state.filteredPlayers.slice(start, end);
+            
+            tbody.innerHTML = '';
+            
+            if (pagePlayers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="icon">📭</div>
+                            <p>暂无玩家数据</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                pagePlayers.forEach(player => {
+                    const totalResources = (player.resources?.metal || 0) + 
+                                         (player.resources?.helium || 0) + 
+                                         (player.resources?.crystal || 0);
+                    const lastLogin = player.lastLogin ? 
+                        new Date(player.lastLogin).toLocaleString('zh-CN') : '从未';
+                    
+                    const row = document.createElement('tr');
+                    row.onclick = () => openPlayerModal(player);
+                    row.innerHTML = `
+                        <td class="username">${player.username}</td>
+                        <td><span class="level-badge">Lv.${player.level || 1}</span></td>
+                        <td class="power-value">${(player.power || 0).toLocaleString()}</td>
+                        <td>${totalResources.toLocaleString()}</td>
+                        <td>${lastLogin}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            renderPagination();
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(state.filteredPlayers.length / CONFIG.ITEMS_PER_PAGE);
+            const pagination = document.getElementById('pagination');
+            
+            let html = `
+                <button onclick="changePage(${state.currentPage - 1})" 
+                        ${state.currentPage === 1 ? 'disabled' : ''}>上一页</button>
+                <span class="page-info">${state.currentPage} / ${totalPages || 1}</span>
+                <button onclick="changePage(${state.currentPage + 1})" 
+                        ${state.currentPage >= totalPages ? 'disabled' : ''}>下一页</button>
+            `;
+            
+            pagination.innerHTML = html;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(state.filteredPlayers.length / CONFIG.ITEMS_PER_PAGE);
+            if (page >= 1 && page <= totalPages) {
+                state.currentPage = page;
+                renderPlayers();
+            }
+        }
+
+        function searchPlayers() {
+            const query = document.getElementById('player-search').value.toLowerCase();
+            
+            if (!query) {
+                state.filteredPlayers = [...state.players];
+            } else {
+                state.filteredPlayers = state.players.filter(p => 
+                    p.username.toLowerCase().includes(query)
+                );
+            }
+            
+            state.currentPage = 1;
+            renderPlayers();
+        }
+
+        function sortPlayers() {
+            const sortType = document.getElementById('sort-by').value;
+            
+            switch (sortType) {
+                case 'level-desc':
+                    state.filteredPlayers.sort((a, b) => (b.level || 0) - (a.level || 0));
+                    break;
+                case 'level-asc':
+                    state.filteredPlayers.sort((a, b) => (a.level || 0) - (b.level || 0));
+                    break;
+                case 'power-desc':
+                    state.filteredPlayers.sort((a, b) => (b.power || 0) - (a.power || 0));
+                    break;
+                case 'power-asc':
+                    state.filteredPlayers.sort((a, b) => (a.power || 0) - (b.power || 0));
+                    break;
+                default:
+                    // 默认排序，恢复原始顺序
+                    state.filteredPlayers = [...state.players];
+            }
+            
+            state.currentPage = 1;
+            renderPlayers();
+        }
+
+        function sortTable(field) {
+            if (state.sortField === field) {
+                state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                state.sortField = field;
+                state.sortDirection = 'desc';
+            }
+            
+            state.filteredPlayers.sort((a, b) => {
+                let valueA, valueB;
+                
+                switch (field) {
+                    case 'username':
+                        valueA = a.username;
+                        valueB = b.username;
+                        break;
+                    case 'level':
+                        valueA = a.level || 0;
+                        valueB = b.level || 0;
+                        break;
+                    case 'power':
+                        valueA = a.power || 0;
+                        valueB = b.power || 0;
+                        break;
+                    case 'resources':
+                        valueA = (a.resources?.metal || 0) + (a.resources?.helium || 0) + (a.resources?.crystal || 0);
+                        valueB = (b.resources?.metal || 0) + (b.resources?.helium || 0) + (b.resources?.crystal || 0);
+                        break;
+                    case 'lastLogin':
+                        valueA = a.lastLogin || '';
+                        valueB = b.lastLogin || '';
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                if (state.sortDirection === 'asc') {
+                    return valueA > valueB ? 1 : -1;
+                } else {
+                    return valueA < valueB ? 1 : -1;
+                }
+            });
+            
+            renderPlayers();
+        }
+
+        function refreshPlayers() {
+            loadPlayers();
+            logAction('刷新玩家列表');
+        }
+
+        // ==================== 玩家详情 ====================
+        function openPlayerModal(player) {
+            state.currentPlayer = player;
+            const modal = document.getElementById('player-modal');
+            const details = document.getElementById('player-details');
+            
+            details.innerHTML = `
+                <div class="form-group">
+                    <label>玩家名称</label>
+                    <input type="text" value="${player.username}" disabled>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>等级 (1-100)</label>
+                        <input type="number" id="edit-level" value="${player.level || 1}" min="1" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>经验值</label>
+                        <input type="number" id="edit-exp" value="${player.exp || 0}" min="0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>资源</label>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label style="color: #c0c0c0;">金属</label>
+                            <input type="number" id="edit-metal" value="${player.resources?.metal || 0}" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label style="color: var(--accent);">氦3</label>
+                            <input type="number" id="edit-helium" value="${player.resources?.helium || 0}" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label style="color: var(--secondary);">晶体</label>
+                            <input type="number" id="edit-crystal" value="${player.resources?.crystal || 0}" min="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PvP积分</label>
+                        <input type="number" id="edit-pvp" value="${player.pvpScore || 0}" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>威慑值</label>
+                        <input type="number" id="edit-deterrence" value="${player.deterrence || 0}" min="0" max="100">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>公会ID</label>
+                    <input type="text" id="edit-guild" value="${player.guildId || ''}">
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn" onclick="savePlayer()">💾 保存修改</button>
+                    <button class="btn btn-warning" onclick="showResetPlayerConfirm()">🔄 重置玩家</button>
+                    <button class="btn btn-danger" onclick="showDeletePlayerConfirm()">🗑️ 删除玩家</button>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+        }
+
+        function savePlayer() {
+            if (!state.currentPlayer) return;
+            
+            const updatedPlayer = {
+                ...state.currentPlayer,
+                level: parseInt(document.getElementById('edit-level').value) || 1,
+                exp: parseInt(document.getElementById('edit-exp').value) || 0,
+                resources: {
+                    metal: parseInt(document.getElementById('edit-metal').value) || 0,
+                    helium: parseInt(document.getElementById('edit-helium').value) || 0,
+                    crystal: parseInt(document.getElementById('edit-crystal').value) || 0
+                },
+                pvpScore: parseInt(document.getElementById('edit-pvp').value) || 0,
+                deterrence: parseInt(document.getElementById('edit-deterrence').value) || 0,
+                guildId: document.getElementById('edit-guild').value || null
+            };
+            
+            localStorage.setItem(
+                `spacegame_player_${updatedPlayer.username}`,
+                JSON.stringify(updatedPlayer)
+            );
+            
+            logAction(`修改玩家数据: ${updatedPlayer.username}`);
+            
+            closeModal('player-modal');
+            loadPlayers();
+            
+            // 显示成功提示
+            alert('✅ 玩家数据已保存');
+        }
+
+        function showResetPlayerConfirm() {
+            showConfirm({
+                icon: '🔄',
+                title: '重置玩家',
+                message: `确定要重置玩家 "${state.currentPlayer.username}" 的数据吗？\n\n该操作将：\n- 等级重置为1级\n- 资源清零\n- 保留账号和其他数据`,
+                requireInput: true,
+                confirmText: '重置',
+                onConfirm: resetPlayer
+            });
+        }
+
+        function resetPlayer() {
+            if (!state.currentPlayer) return;
+            
+            const resetPlayer = {
+                ...state.currentPlayer,
+                level: 1,
+                exp: 0,
+                resources: {
+                    metal: 0,
+                    helium: 0,
+                    crystal: 0
+                }
+            };
+            
+            localStorage.setItem(
+                `spacegame_player_${resetPlayer.username}`,
+                JSON.stringify(resetPlayer)
+            );
+            
+            logAction(`重置玩家: ${resetPlayer.username}`);
+            
+            closeModal('player-modal');
+            loadPlayers();
+            
+            alert('✅ 玩家数据已重置');
+        }
+
+        function showDeletePlayerConfirm() {
+            showConfirm({
+                icon: '🗑️',
+                title: '删除玩家',
+                message: `确定要永久删除玩家 "${state.currentPlayer.username}" 吗？\n\n⚠️ 此操作不可逆！`,
+                requireInput: true,
+                confirmText: '删除',
+                onConfirm: deletePlayer
+            });
+        }
+
+        function deletePlayer() {
+            if (!state.currentPlayer) return;
+            
+            localStorage.removeItem(`spacegame_player_${state.currentPlayer.username}`);
+            
+            logAction(`删除玩家: ${state.currentPlayer.username}`);
+            
+            closeModal('player-modal');
+            loadPlayers();
+            
+            alert('✅ 玩家已删除');
+        }
+
+        // ==================== 公告管理 ====================
+        function publishAnnouncement() {
+            const content = document.getElementById('announcement-content').value.trim();
+            const type = document.getElementById('announcement-type').value;
+            const duration = parseInt(document.getElementById('announcement-duration').value);
+            
+            if (!content) {
+                alert('请输入公告内容');
+                return;
+            }
+            
+            const announcement = {
+                id: Date.now().toString(),
+                content: content,
+                type: type,
+                publishTime: new Date().toISOString(),
+                expireTime: duration > 0 ? new Date(Date.now() + duration * 60 * 60 * 1000).toISOString() : null
+            };
+            
+            // 保存公告
+            localStorage.setItem('spacegame_global_announcement', JSON.stringify(announcement));
+            
+            // 清空表单
+            document.getElementById('announcement-content').value = '';
+            
+            logAction('发布全服公告');
+            loadAnnouncements();
+            
+            alert('✅ 公告已发布');
+        }
+
+        function loadAnnouncements() {
+            const container = document.getElementById('announcements-list');
+            const data = localStorage.getItem('spacegame_global_announcement');
+            
+            if (!data) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <p>暂无公告</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                const announcement = JSON.parse(data);
+                const typeLabels = { normal: '普通', important: '重要', urgent: '紧急' };
+                const timeText = announcement.expireTime ? 
+                    `有效期至: ${new Date(announcement.expireTime).toLocaleString('zh-CN')}` : 
+                    '永久有效';
+                
+                container.innerHTML = `
+                    <div class="announcement-item">
+                        <div class="header">
+                            <span class="type ${announcement.type}">${typeLabels[announcement.type]}</span>
+                            <span class="time">${timeText}</span>
+                        </div>
+                        <div class="content">${announcement.content}</div>
+                        <div style="margin-top: 15px; text-align: right;">
+                            <button class="btn btn-secondary" style="width: auto; padding: 8px 15px; font-size: 12px;" 
+                                    onclick="deleteAnnouncement()">删除</button>
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⚠️</div>
+                        <p>公告数据异常</p>
+                    </div>
+                `;
+            }
+        }
+
+        function deleteAnnouncement() {
+            localStorage.removeItem('spacegame_global_announcement');
+            logAction('删除全服公告');
+            loadAnnouncements();
+            alert('✅ 公告已删除');
+        }
+
+        // ==================== 系统维护 ====================
+        function showCleanupConfirm() {
+            showConfirm({
+                icon: '🧹',
+                title: '清理过期数据',
+                message: '确定要清理7天未登录的玩家数据吗？\n\n此操作将删除过期缓存，但保留玩家账号。',
+                requireInput: false,
+                confirmText: '清理',
+                onConfirm: cleanupExpiredData
+            });
+        }
+
+        function cleanupExpiredData() {
+            const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            let count = 0;
+            
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('spacegame_player_')) {
+                    try {
+                        const player = JSON.parse(localStorage.getItem(key));
+                        const lastLogin = player.lastLogin ? new Date(player.lastLogin).getTime() : 0;
+                        
+                        if (lastLogin < sevenDaysAgo) {
+                            // 保留基本账号信息，清理详细数据
+                            const cleanedPlayer = {
+                                username: player.username,
+                                level: player.level || 1,
+                                lastLogin: player.lastLogin,
+                                isCleaned: true
+                            };
+                            localStorage.setItem(key, JSON.stringify(cleanedPlayer));
+                            count++;
+                        }
+                    } catch (e) {
+                        console.error('清理数据失败:', key);
+                    }
+                }
+            }
+            
+            logAction(`清理过期数据: ${count} 个账号`);
+            loadPlayers();
+            alert(`✅ 已清理 ${count} 个过期账号数据`);
+        }
+
+        function exportData() {
+            const players = [];
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('spacegame_player_')) {
+                    try {
+                        const player = JSON.parse(localStorage.getItem(key));
+                        player.username = key.replace('spacegame_player_', '');
+                        players.push(player);
+                    } catch (e) {
+                        console.error('导出数据失败:', key);
+                    }
+                }
+            }
+            
+            const exportData = {
+                exportTime: new Date().toISOString(),
+                playerCount: players.length,
+                players: players
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `spacegame_players_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            logAction('导出玩家数据');
+            alert('✅ 数据导出成功');
+        }
+
+        function showResetConfirm() {
+            showConfirm({
+                icon: '⚠️',
+                title: '重置全服数据',
+                message: '⚠️ 危险操作！\n\n此操作将：\n- 删除所有玩家数据\n- 清空所有游戏记录\n- 不可逆！\n\n请输入 CONFIRM 确认：',
+                requireInput: true,
+                confirmText: '确认重置',
+                onConfirm: resetAllData
+            });
+        }
+
+        function resetAllData() {
+            // 删除所有玩家数据
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('spacegame_player_')) {
+                    localStorage.removeItem(key);
+                }
+            }
+            
+            // 删除公告
+            localStorage.removeItem('spacegame_global_announcement');
+            
+            logAction('重置全服数据');
+            loadPlayers();
+            loadAnnouncements();
+            
+            alert('✅ 全服数据已重置');
+        }
+
+        // ==================== 日志系统 ====================
+        function logAction(action) {
+            const logs = JSON.parse(localStorage.getItem('spacegame_admin_logs') || '[]');
+            
+            logs.unshift({
+                time: new Date().toISOString(),
+                action: action
+            });
+            
+            // 只保留最近100条
+            if (logs.length > 100) {
+                logs.pop();
+            }
+            
+            localStorage.setItem('spacegame_admin_logs', JSON.stringify(logs));
+        }
+
+        function loadLogs() {
+            const container = document.getElementById('logs-list');
+            const logs = JSON.parse(localStorage.getItem('spacegame_admin_logs') || '[]');
+            
+            if (logs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <p>暂无操作记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = logs.map(log => `
+                <div class="log-entry">
+                    <div class="time">${new Date(log.time).toLocaleString('zh-CN')}</div>
+                    <div class="action">${log.action}</div>
+                </div>
+            `).join('');
+        }
+
+        function clearLogs() {
+            showConfirm({
+                icon: '🗑️',
+                title: '清空日志',
+                message: '确定要清空所有操作日志吗？',
+                requireInput: false,
+                confirmText: '清空',
+                onConfirm: () => {
+                    localStorage.removeItem('spacegame_admin_logs');
+                    loadLogs();
+                    logAction('清空操作日志');
+                }
+            });
+        }
+
+        // ==================== 统计面板 ====================
+        function updateStats() {
+            // 计算统计数据
+            let onlineCount = 0;
+            let dailyActive = 0;
+            let totalPlayers = 0;
+            
+            const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('spacegame_player_')) {
+                    totalPlayers++;
+                    
+                    try {
+                        const player = JSON.parse(localStorage.getItem(key));
+                        const lastLogin = player.lastLogin ? new Date(player.lastLogin).getTime() : 0;
+                        
+                        // 模拟在线（最近30分钟有活动）
+                        if (lastLogin > Date.now() - 30 * 60 * 1000) {
+                            onlineCount++;
+                        }
+                        
+                        // 今日活跃
+                        if (lastLogin > oneDayAgo) {
+                            dailyActive++;
+                        }
+                    } catch (e) {}
+                }
+            }
+            
+            // 如果没有数据，使用模拟数据
+            if (totalPlayers === 0) {
+                onlineCount = Math.floor(Math.random() * 50) + 10;
+                dailyActive = Math.floor(Math.random() * 100) + 50;
+                totalPlayers = Math.floor(Math.random() * 200) + 100;
+            }
+            
+            // 模拟服务器负载
+            const serverLoad = Math.floor(Math.random() * 40) + 30;
+            
+            // 更新显示
+            animateNumber('online-count', onlineCount);
+            animateNumber('daily-active', dailyActive);
+            animateNumber('total-players', totalPlayers);
+            
+            document.getElementById('server-load').textContent = serverLoad + '%';
+            document.getElementById('load-bar').style.width = serverLoad + '%';
+        }
+
+        function animateNumber(elementId, target) {
+            const element = document.getElementById(elementId);
+            const start = parseInt(element.textContent) || 0;
+            const duration = 500;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(start + (target - start) * progress);
+                element.textContent = current.toLocaleString();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        function generateCharts() {
+            // 在线分布图表
+            const onlineChart = document.getElementById('online-chart');
+            const pages = ['首页', '探索', '战斗', '商店', '公会'];
+            const maxValue = 100;
+            
+            onlineChart.innerHTML = pages.map(page => {
+                const value = Math.floor(Math.random() * maxValue) + 20;
+                const height = (value / maxValue * 100) + '%';
+                return `
+                    <div class="chart-bar" style="height: ${height}">
+                        <span class="value">${value}</span>
+                        <span class="label">${page}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // 今日趋势图表
+            const trendChart = document.getElementById('trend-chart');
+            const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+            
+            trendChart.innerHTML = hours.map(hour => {
+                const value = Math.floor(Math.random() * 150) + 50;
+                const height = (value / 200 * 100) + '%';
+                return `
+                    <div class="chart-bar" style="height: ${height}">
+                        <span class="value">${value}</span>
+                        <span class="label">${hour}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 通用函数 ====================
+        function showConfirm(options) {
+            state.confirmCallback = options.onConfirm;
+            
+            document.getElementById('confirm-icon').textContent = options.icon;
+            document.getElementById('confirm-title').textContent = options.title;
+            document.getElementById('confirm-message').textContent = options.message;
+            document.getElementById('confirm-btn').textContent = options.confirmText;
+            document.getElementById('confirm-input').value = '';
+            
+            const inputSection = document.getElementById('confirm-input-section');
+            if (options.requireInput) {
+                inputSection.classList.remove('hidden');
+            } else {
+                inputSection.classList.add('hidden');
+            }
+            
+            document.getElementById('confirm-modal').classList.add('show');
+        }
+
+        function executeConfirm() {
+            const inputSection = document.getElementById('confirm-input-section');
+            
+            if (!inputSection.classList.contains('hidden')) {
+                const input = document.getElementById('confirm-input').value;
+                if (input !== 'CONFIRM') {
+                    alert('请输入 "CONFIRM" 以确认操作');
+                    return;
+                }
+            }
+            
+            closeModal('confirm-modal');
+            
+            if (state.confirmCallback) {
+                state.confirmCallback();
+                state.confirmCallback = null;
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal && modal.id !== 'confirm-modal') {
+                    modal.classList.remove('show');
+                }
+            });
+        });
+
+        // 定期更新统计数据
+        setInterval(() => {
+            if (state.isLoggedIn) {
+                updateStats();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
